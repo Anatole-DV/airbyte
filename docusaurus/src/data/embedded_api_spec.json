@@ -366,6 +366,94 @@
         }
       }
     },
+    "/api/v1/agents/chat/schema/{source_id}/state": {
+      "get": {
+        "tags": ["Chat - Schema"],
+        "summary": "Get Schema Chat State",
+        "operationId": "get_agents_chat_schema_source_id_state",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "x-organization-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Select the working organization. Necessary since users can belong to multiple organizations.",
+              "title": "X-Organization-Id"
+            },
+            "description": "Select the working organization. Necessary since users can belong to multiple organizations."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaChatAgentState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/agents/discovery": {
       "post": {
         "tags": ["Agents - Discovery"],
@@ -9752,6 +9840,7 @@
           "get_source_definition",
           "list_source_templates",
           "get_source_template",
+          "get_source_definition_catalog",
           "run_source_template_creator",
           "create_source_template",
           "query_source_catalog",
@@ -12755,6 +12844,61 @@
         "type": "object",
         "title": "RevokeSourceOauthResponse"
       },
+      "SchemaChatAgentState": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/SchemaChatAgentStateType"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "source_definition_name": {
+            "type": "string",
+            "title": "Source Definition Name"
+          },
+          "schema_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SonarCatalogSchemaType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "catalog": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SonarCatalogOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thread Id"
+          }
+        },
+        "type": "object",
+        "required": ["state", "source_id", "source_definition_name"],
+        "title": "SchemaChatAgentState"
+      },
+      "SchemaChatAgentStateType": {
+        "type": "string",
+        "enum": ["unsupported_source", "first_session", "returning"],
+        "title": "SchemaChatAgentStateType"
+      },
       "ScopedTokenCreateRequest": {
         "properties": {
           "workspace_name": {
@@ -12834,6 +12978,11 @@
               }
             ],
             "title": "Selected Streams"
+          },
+          "annotated": {
+            "type": "boolean",
+            "title": "Annotated",
+            "default": false
           }
         },
         "type": "object",
@@ -12861,6 +13010,11 @@
               }
             ],
             "title": "Selected Streams"
+          },
+          "annotated": {
+            "type": "boolean",
+            "title": "Annotated",
+            "default": false
           }
         },
         "type": "object",
